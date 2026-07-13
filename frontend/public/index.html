@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Campus Facility Booking</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --gray: #6b7280;
+      --light: #f9fafb;
+      --border: #e5e7eb;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f1f5f9; min-height: 100vh; margin: 0; padding: 0; }
+
+    /* AUTH PAGES */
+    .auth-wrapper { min-height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #e8f0fe 0%, #c7d7f9 50%, #dbeafe 100%); }
+    .auth-card { background: white; padding: 48px 40px; border-radius: 20px; box-shadow: 0 8px 40px rgba(37,99,235,0.15); width: 400px; max-width: 95vw; }
+    .auth-logo { text-align: center; margin-bottom: 28px; }
+    .auth-logo .icon { font-size: 48px; display: block; margin-bottom: 8px; }
+    .auth-logo h1 { font-size: 22px; color: #1e3a5f; font-weight: 700; }
+    .auth-logo p { color: var(--gray); font-size: 13px; margin-top: 4px; }
+    .auth-tabs { display: flex; background: #f1f5f9; border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+    .auth-tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--gray); border: none; background: none; transition: all .2s; }
+    .auth-tab.active { background: white; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; transition: border .2s;
+      background: white; color: #111;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all .2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger  { background: var(--danger);  color: white; }
+    .btn-sm { width: auto; padding: 7px 16px; font-size: 13px; border-radius: 8px; font-weight: 500; }
+    .btn-outline { background: white; border: 1.5px solid var(--border); color: #374151; }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .error-msg { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+    .success-msg { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+
+    /* NAVBAR */
+    .navbar { background: #1e3a5f; padding: 0 30px; height: 64px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
+    .navbar-brand { display: flex; align-items: center; gap: 10px; color: white; font-size: 18px; font-weight: 700; }
+    .navbar-brand span { font-size: 24px; }
+    .navbar-right { display: flex; align-items: center; gap: 10px; }
+    .nav-user { color: rgba(255,255,255,0.85); font-size: 13px; }
+    .role-pill { background: rgba(255,255,255,0.15); color: white; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+    .role-pill.admin { background: #fbbf24; color: #1e3a5f; }
+    .nav-btn { padding: 7px 16px; background: rgba(255,255,255,0.12); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; }
+    .nav-btn:hover { background: rgba(255,255,255,0.25); }
+    .nav-btn.active { background: var(--primary); border-color: var(--primary); }
+    .logout-btn { padding: 7px 16px; background: rgba(220,38,38,0.8); color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; transition: all .2s; }
+    .logout-btn:hover { background: var(--danger); }
+
+    /* PAGES */
+    .fullpage { display: none; min-height: 100vh; }
+    .page-content { padding: 30px; max-width: 1200px; margin: 0 auto; }
+
+    /* SEARCH & FILTER BAR */
+    .search-bar { background: white; border-radius: var(--radius); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .search-input-wrap { position: relative; flex: 1; min-width: 200px; }
+    .search-input-wrap input { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; transition: border .2s; }
+    .search-input-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 16px; }
+    .filter-select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: white; color: #374151; cursor: pointer; }
+    .filter-select:focus { border-color: var(--primary); }
+    .results-count { font-size: 13px; color: var(--gray); white-space: nowrap; }
+
+    /* STATS CARDS */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: white; border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); text-align: center; border-left: 4px solid var(--primary); }
+    .stat-card.green  { border-color: var(--success); }
+    .stat-card.orange { border-color: var(--warning); }
+    .stat-card.red    { border-color: var(--danger); }
+    .stat-num { font-size: 32px; font-weight: 700; color: #1e3a5f; }
+    .stat-label { font-size: 12px; color: var(--gray); margin-top: 4px; font-weight: 500; }
+
+    /* FACILITY CARDS */
+    .facilities-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 20px; }
+    .facility-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: transform .2s, box-shadow .2s; }
+    .facility-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+    .facility-card-header { padding: 20px 20px 14px; border-bottom: 1px solid var(--border); }
+    .facility-type-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin-bottom: 8px; background: var(--primary-light); color: var(--primary); }
+    .facility-card-header h3 { font-size: 17px; color: #1e3a5f; font-weight: 700; margin-bottom: 4px; }
+    .facility-card-body { padding: 14px 20px; }
+    .facility-detail { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray); margin-bottom: 6px; }
+    .facility-detail .di { font-size: 15px; }
+    .availability { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 10px 0; }
+    .availability.available   { background: #f0fdf4; color: var(--success); }
+    .availability.unavailable { background: #fef2f2; color: var(--danger); }
+    .facility-card-footer { padding: 14px 20px; border-top: 1px solid var(--border); }
+
+    /* BOOKING CARDS */
+    .booking-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+    .booking-info h3 { font-size: 16px; color: #1e3a5f; font-weight: 700; margin-bottom: 6px; }
+    .booking-info p  { font-size: 13px; color: var(--gray); margin-bottom: 3px; }
+    .booking-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .status-badge { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status-pending   { background: #fef9c3; color: #854d0e; }
+    .status-approved  { background: #dcfce7; color: #14532d; }
+    .status-rejected  { background: #fee2e2; color: #7f1d1d; }
+    .status-cancelled { background: #f3f4f6; color: #4b5563; }
+
+    /* ADMIN TABLE */
+    .table-wrap { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { background: #1e3a5f; color: white; padding: 14px 16px; font-size: 13px; font-weight: 600; text-align: left; }
+    tbody td { padding: 14px 16px; font-size: 13px; color: #374151; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #f8fafc; }
+
+    /* PAGE HEADERS */
+    .page-header { margin-bottom: 24px; }
+    .page-header h2 { font-size: 24px; font-weight: 700; color: #1e3a5f; margin-bottom: 4px; }
+    .page-header p  { font-size: 14px; color: var(--gray); }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 999; display: none; }
+    .modal-box { background: white; border-radius: 16px; padding: 36px; width: 440px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .modal-box h3 { font-size: 20px; font-weight: 700; color: #1e3a5f; margin-bottom: 6px; }
+    .modal-box .facility-hint { background: var(--primary-light); color: var(--primary); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 20px; font-weight: 500; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions .btn { flex: 1; }
+
+    /* EMPTY STATE */
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--gray); }
+    .empty-state .ei { font-size: 52px; margin-bottom: 12px; display: block; }
+    .empty-state h3 { font-size: 18px; color: #374151; margin-bottom: 6px; }
+    .empty-state p { font-size: 13px; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #1e3a5f; color: white; padding: 14px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 9999; transform: translateY(100px); opacity: 0; transition: all .3s; max-width: 320px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error   { border-left: 4px solid var(--danger); }
+
+    .hidden { display: none !important; }
+    @media (max-width: 600px) {
+      .navbar { padding: 0 16px; }
+      .page-content { padding: 16px; }
+      .navbar-brand span { display: none; }
+      .booking-card { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUTH WRAPPER -->
+<div id="auth-wrapper" class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="icon">🏛️</span>
+      <h1>Campus Facility Booking</h1>
+      <p>Dr.NGP Institute of Technology</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form">
+      <div id="login-error" class="error-msg hidden"></div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="login-email" type="email" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Login to your account</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="hidden">
+      <div id="reg-error" class="error-msg hidden"></div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="reg-name" placeholder="John Doe" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input id="reg-email" type="email" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="reg-password" type="password" placeholder="Min 6 characters" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="reg-role">
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="dashboard-page" class="fullpage">
+  <nav class="navbar">
+    <div class="navbar-brand"><span>🏛️</span> Campus Facility Booking</div>
+    <div class="navbar-right">
+      <span class="nav-user" id="welcome-name"></span>
+      <span id="role-pill" class="role-pill hidden"></span>
+      <button class="nav-btn active" onclick="showDashboard()">🏠 Facilities</button>
+      <button class="nav-btn" onclick="showMyBookings()">📋 My Bookings</button>
+      <button id="admin-nav-btn" class="nav-btn hidden" onclick="showAdminPanel()">⚙️ Admin</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="page-content">
+    <div class="page-header">
+      <h2>Available Facilities</h2>
+      <p>Search and book campus facilities for your needs</p>
+    </div>
+    <!-- Search & Filter -->
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="search-input" type="text" placeholder="Search by name or location..." oninput="filterFacilities()" />
+      </div>
+      <select id="type-filter" class="filter-select" onchange="filterFacilities()">
+        <option value="">All Types</option>
+        <option value="Lab">Lab</option>
+        <option value="Hall">Hall</option>
+        <option value="Sports">Sports</option>
+        <option value="Meeting Room">Meeting Room</option>
+        <option value="Auditorium">Auditorium</option>
+      </select>
+      <select id="avail-filter" class="filter-select" onchange="filterFacilities()">
+        <option value="">All Status</option>
+        <option value="available">Available</option>
+        <option value="unavailable">Not Available</option>
+      </select>
+      <span class="results-count" id="results-count"></span>
+    </div>
+    <div id="facilities-grid" class="facilities-grid"></div>
+  </div>
+</div>
+
+<!-- MY BOOKINGS PAGE -->
+<div id="mybookings-page" class="fullpage">
+  <nav class="navbar">
+    <div class="navbar-brand"><span>🏛️</span> Campus Facility Booking</div>
+    <div class="navbar-right">
+      <button class="nav-btn" onclick="showDashboard()">🏠 Facilities</button>
+      <button class="nav-btn active">📋 My Bookings</button>
+      <button id="admin-nav-btn2" class="nav-btn hidden" onclick="showAdminPanel()">⚙️ Admin</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="page-content">
+    <div class="page-header">
+      <h2>My Bookings</h2>
+      <p>Track and manage all your facility bookings</p>
+    </div>
+    <div id="bookings-list"></div>
+  </div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="admin-page" class="fullpage">
+  <nav class="navbar">
+    <div class="navbar-brand"><span>🏛️</span> Admin Panel</div>
+    <div class="navbar-right">
+      <button class="nav-btn" onclick="showDashboard()">🏠 Facilities</button>
+      <button class="nav-btn active">⚙️ Admin Panel</button>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="page-content">
+    <div class="page-header">
+      <h2>Admin Control Panel</h2>
+      <p>Manage all bookings, approve or reject requests</p>
+    </div>
+    <div class="stats-row" id="admin-stats"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <h3 style="font-size:18px;color:#1e3a5f;font-weight:700;">All Booking Requests</h3>
+      <div style="display:flex;gap:10px;">
+        <select id="admin-filter" class="filter-select" onchange="filterAdminBookings()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="loadAdminPanel()">🔄 Refresh</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Facility</th>
+            <th>Date & Time</th>
+            <th>Purpose</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="admin-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div id="booking-modal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>📅 Book Facility</h3>
+    <div id="modal-facility-info" class="facility-hint"></div>
+    <div class="form-group">
+      <label>Date</label>
+      <input id="book-date" type="date" />
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group">
+        <label>Start Time</label>
+        <input id="book-start" type="time" />
+      </div>
+      <div class="form-group">
+        <label>End Time</label>
+        <input id="book-end" type="time" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Purpose / Reason</label>
+      <input id="book-purpose" placeholder="e.g. Project presentation, Study group..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let allFacilities = [];
+let allAdminBookings = [];
+let currentFacility = null;
+
+const getToken = () => localStorage.getItem('token');
+const getUser  = () => JSON.parse(localStorage.getItem('user') || '{}');
+const isAdmin  = () => getUser().role === 'admin';
+
+// ── TOAST ──
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ── PAGE SWITCHING ──
+function showPage(id) {
+  ['auth-wrapper','dashboard-page','mybookings-page','admin-page'].forEach(p => {
+    document.getElementById(p).style.display = 'none';
+  });
+  document.getElementById(id).style.display = (id === 'auth-wrapper') ? 'flex' : 'block';
+}
+
+// ── AUTH TABS ──
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('register-form').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('login-error').classList.add('hidden');
+  document.getElementById('reg-error').classList.add('hidden');
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!email || !password) { showErr('login-error','Please fill in all fields'); return; }
+  try {
+    const res = await fetch(API+'/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email,password})
+    });
+    const data = await res.json();
+    if (!res.ok) { showErr('login-error', data.msg||'Login failed'); return; }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    initApp();
+  } catch(e) { showErr('login-error','Cannot connect to server. Make sure backend is running on port 5000.'); }
+}
+
+// ── REGISTER ──
+async function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role = document.getElementById('reg-role').value;
+  if (!name||!email||!password) { showErr('reg-error','Please fill in all fields'); return; }
+  if (password.length < 6) { showErr('reg-error','Password must be at least 6 characters'); return; }
+  try {
+    const res = await fetch(API+'/auth/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name,email,password,role})
+    });
+    const data = await res.json();
+    if (!res.ok) { showErr('reg-error', data.msg||'Registration failed'); return; }
+    showToast('Account created! Please login.', 'success');
+    switchAuthTab('login');
+  } catch(e) { showErr('reg-error','Server error. Make sure backend is running.'); }
+}
+
+// ── INIT APP ──
+function initApp() {
+  const user = getUser();
+  document.getElementById('welcome-name').textContent = user.name || '';
+  const pill = document.getElementById('role-pill');
+  pill.textContent = user.role;
+  pill.className = `role-pill ${user.role === 'admin' ? 'admin' : ''}`;
+  pill.classList.remove('hidden');
+  if (isAdmin()) {
+    document.getElementById('admin-nav-btn').classList.remove('hidden');
+    document.getElementById('admin-nav-btn2').classList.remove('hidden');
+  }
+  showDashboard();
+}
+
+// ── DASHBOARD ──
+async function showDashboard() {
+  showPage('dashboard-page');
+  try {
+    const res = await fetch(API+'/facilities');
+    allFacilities = await res.json();
+    if (!Array.isArray(allFacilities)) allFacilities = [];
+    renderFacilities(allFacilities);
+  } catch(e) { showToast('Failed to load facilities', 'error'); }
+}
+
+function renderFacilities(list) {
+  const grid = document.getElementById('facilities-grid');
+  document.getElementById('results-count').textContent = `${list.length} facilit${list.length===1?'y':'ies'} found`;
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <span class="ei">🏢</span>
+      <h3>No facilities found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>`;
+    return;
+  }
+  const typeEmojis = { 'Lab':'🖥️', 'Hall':'🎓', 'Sports':'⚽', 'Meeting Room':'📊', 'Auditorium':'🎤' };
+  grid.innerHTML = list.map(f => `
+    <div class="facility-card">
+      <div class="facility-card-header">
+        <span class="facility-type-badge">${typeEmojis[f.type]||'🏢'} ${f.type}</span>
+        <h3>${f.name}</h3>
+        <div class="facility-detail"><span class="di">📍</span> ${f.location}</div>
+      </div>
+      <div class="facility-card-body">
+        <div class="facility-detail"><span class="di">👥</span> Capacity: <b>${f.capacity} people</b></div>
+        ${f.description ? `<div class="facility-detail"><span class="di">ℹ️</span> ${f.description}</div>` : ''}
+        <div class="availability ${f.isAvailable?'available':'unavailable'}">
+          ${f.isAvailable ? '✅ Available for booking' : '❌ Currently unavailable'}
+        </div>
+      </div>
+      <div class="facility-card-footer">
+        ${f.isAvailable
+          ? `<button class="btn btn-primary" onclick='openBookingModal(${JSON.stringify(f)})'>📅 Book Now</button>`
+          : `<button class="btn btn-outline" disabled style="opacity:0.5;cursor:not-allowed;">Not Available</button>`}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── SEARCH & FILTER ──
+function filterFacilities() {
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const type   = document.getElementById('type-filter').value;
+  const avail  = document.getElementById('avail-filter').value;
+  let filtered = allFacilities.filter(f => {
+    const matchSearch = f.name.toLowerCase().includes(search) || f.location.toLowerCase().includes(search) || (f.description||'').toLowerCase().includes(search);
+    const matchType   = !type   || f.type === type;
+    const matchAvail  = !avail  || (avail==='available' ? f.isAvailable : !f.isAvailable);
+    return matchSearch && matchType && matchAvail;
+  });
+  renderFacilities(filtered);
+}
+
+// ── BOOKING MODAL ──
+function openBookingModal(facility) {
+  currentFacility = facility;
+  document.getElementById('modal-facility-info').textContent = `${facility.name} — ${facility.location} (Capacity: ${facility.capacity})`;
+  document.getElementById('book-date').value = '';
+  document.getElementById('book-start').value = '';
+  document.getElementById('book-end').value = '';
+  document.getElementById('book-purpose').value = '';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('book-date').min = today;
+  document.getElementById('booking-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('booking-modal').style.display = 'none';
+}
+
+async function confirmBooking() {
+  const date = document.getElementById('book-date').value;
+  const startTime = document.getElementById('book-start').value;
+  const endTime   = document.getElementById('book-end').value;
+  const purpose   = document.getElementById('book-purpose').value;
+  if (!date||!startTime||!endTime) { showToast('Please fill date and time fields','error'); return; }
+  if (startTime >= endTime) { showToast('End time must be after start time','error'); return; }
+  try {
+    const res = await fetch(API+'/bookings', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},
+      body: JSON.stringify({facility:currentFacility._id,date,startTime,endTime,purpose})
+    });
+    const data = await res.json();
+    if (res.ok) {
+      closeModal();
+      showToast('✅ Booking submitted! Awaiting admin approval.','success');
+      setTimeout(() => showMyBookings(), 1200);
+    } else {
+      showToast(data.msg||'Booking failed','error');
+    }
+  } catch(e) { showToast('Server error','error'); }
+}
+
+// ── MY BOOKINGS ──
+async function showMyBookings() {
+  showPage('mybookings-page');
+  try {
+    const res = await fetch(API+'/bookings', {headers:{'Authorization':'Bearer '+getToken()}});
+    const bookings = await res.json();
+    const list = document.getElementById('bookings-list');
+    if (!Array.isArray(bookings)||bookings.length===0) {
+      list.innerHTML = `<div class="empty-state"><span class="ei">📋</span><h3>No bookings yet</h3><p>Book a facility from the dashboard to get started</p></div>`;
+      return;
+    }
+    list.innerHTML = bookings.map(b => `
+      <div class="booking-card">
+        <div class="booking-info">
+          <h3>🏢 ${b.facility?.name||'Unknown'}</h3>
+          <p>📍 ${b.facility?.location||'N/A'}</p>
+          <p>📅 ${b.date} &nbsp;|&nbsp; ⏰ ${b.startTime} – ${b.endTime}</p>
+          ${b.purpose ? `<p>📝 ${b.purpose}</p>` : ''}
+          <p style="font-size:11px;color:#9ca3af;margin-top:4px;">Booked on ${new Date(b.createdAt).toLocaleDateString()}</p>
+        </div>
+        <div class="booking-actions">
+          <span class="status-badge status-${b.status}">${b.status.charAt(0).toUpperCase()+b.status.slice(1)}</span>
+          ${b.status==='pending' ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking('${b._id}')">Cancel</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { showToast('Failed to load bookings','error'); }
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Cancel this booking?')) return;
+  try {
+    await fetch(API+'/bookings/'+id, {method:'DELETE',headers:{'Authorization':'Bearer '+getToken()}});
+    showToast('Booking cancelled','success');
+    showMyBookings();
+  } catch(e) { showToast('Failed to cancel','error'); }
+}
+
+// ── ADMIN PANEL ──
+async function showAdminPanel() {
+  if (!isAdmin()) { showToast('Admin access only','error'); return; }
+  showPage('admin-page');
+  await loadAdminPanel();
+}
+
+async function loadAdminPanel() {
+  try {
+    const [bRes, fRes] = await Promise.all([
+      fetch(API+'/bookings/all', {headers:{'Authorization':'Bearer '+getToken()}}),
+      fetch(API+'/facilities')
+    ]);
+    allAdminBookings = await bRes.json();
+    const facilities = await fRes.json();
+    if (!Array.isArray(allAdminBookings)) allAdminBookings = [];
+    const pending  = allAdminBookings.filter(b=>b.status==='pending').length;
+    const approved = allAdminBookings.filter(b=>b.status==='approved').length;
+    const rejected = allAdminBookings.filter(b=>b.status==='rejected').length;
+    document.getElementById('admin-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-num">${Array.isArray(facilities)?facilities.length:0}</div><div class="stat-label">Total Facilities</div></div>
+      <div class="stat-card"><div class="stat-num">${allAdminBookings.length}</div><div class="stat-label">Total Bookings</div></div>
+      <div class="stat-card orange"><div class="stat-num">${pending}</div><div class="stat-label">⏳ Pending</div></div>
+      <div class="stat-card green"><div class="stat-num">${approved}</div><div class="stat-label">✅ Approved</div></div>
+      <div class="stat-card red"><div class="stat-num">${rejected}</div><div class="stat-label">❌ Rejected</div></div>
+    `;
+    filterAdminBookings();
+  } catch(e) { showToast('Failed to load admin data','error'); }
+}
+
+function filterAdminBookings() {
+  const filter = document.getElementById('admin-filter').value;
+  const list = filter ? allAdminBookings.filter(b=>b.status===filter) : allAdminBookings;
+  const tbody = document.getElementById('admin-table-body');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:40px;">No bookings found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(b => `
+    <tr id="row-${b._id}">
+      <td><b>${b.user?.name||'Unknown'}</b><br><span style="color:#9ca3af;font-size:11px;">${b.user?.email||''}</span><br><span style="font-size:11px;background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:10px;">${b.user?.role||''}</span></td>
+      <td><b>${b.facility?.name||'N/A'}</b><br><span style="color:#9ca3af;font-size:11px;">📍 ${b.facility?.location||''}</span></td>
+      <td>📅 ${b.date}<br>⏰ ${b.startTime} – ${b.endTime}</td>
+      <td>${b.purpose||'<span style="color:#9ca3af;">N/A</span>'}</td>
+      <td><span class="status-badge status-${b.status}">${b.status}</span></td>
+      <td>
+        ${b.status==='pending' ? `
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" onclick="updateStatus('${b._id}','approved')">✅ Approve</button>
+            <button class="btn btn-danger  btn-sm" onclick="updateStatus('${b._id}','rejected')">❌ Reject</button>
+          </div>
+        ` : `<span style="color:#9ca3af;font-size:12px;">—</span>`}
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function updateStatus(id, status) {
+  try {
+    const res = await fetch(API+'/bookings/'+id, {
+      method:'PUT',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},
+      body: JSON.stringify({status})
+    });
+    if (res.ok) {
+      showToast(`Booking ${status} successfully!`, status==='approved'?'success':'error');
+      await loadAdminPanel();
+    } else { showToast('Failed to update status','error'); }
+  } catch(e) { showToast('Server error','error'); }
+}
+
+function doLogout() {
+  localStorage.clear();
+  showPage('auth-wrapper');
+  switchAuthTab('login');
+  showToast('Logged out successfully','success');
+}
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+// Close modal on overlay click
+document.getElementById('booking-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// INIT
+window.onload = () => {
+  const token = localStorage.getItem('token');
+  if (token) { initApp(); } else { showPage('auth-wrapper'); }
+};
+</script>
+</body>
+</html>
